@@ -1,0 +1,44 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model DbConnection {
+  id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  type      String
+  host      String
+  port      Int
+  dbName    String     @map("db_name")
+  username  String
+  password  String
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+  endpoints Endpoint[]
+
+  @@map("db_connections")
+}
+
+model Endpoint {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String
+  path           String
+  method         String
+  type           String
+  dbConnectionId String?       @map("db_connection_id") @db.Uuid
+  dbConnection   DbConnection? @relation(fields: [dbConnectionId], references: [id])
+  sqlQuery       String?       @map("sql_query")
+  codeSnippet    String?       @map("code_snippet")
+  parameters     Json          @default("[]")
+  apiKey         String?       @map("api_key")
+  isActive       Boolean       @default(true) @map("is_active")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@map("endpoints")
+}
